@@ -1,0 +1,637 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>inDrive Maroc — Négociez votre trajet</title>
+<link href="https://fonts.googleapis.com/css2?family=Barlow:ital,wght@0,300;0,400;0,500;0,600;0,700;0,900;1,300&family=Barlow+Condensed:wght@600;700;800;900&display=swap" rel="stylesheet">
+<style>
+:root {
+  --black: #060606;
+  --surface: #0e0e0e;
+  --card: #141414;
+  --border: rgba(255,255,255,0.06);
+  --green: #c6f135;
+  --green-dim: #9dbf25;
+  --text: #e8e8e8;
+  --muted: #666;
+  --white: #ffffff;
+}
+*,*::before,*::after{margin:0;padding:0;box-sizing:border-box}
+html{scroll-behavior:smooth}
+body{background:var(--black);color:var(--text);font-family:'Barlow',sans-serif;font-weight:400;overflow-x:hidden}
+
+.cur,.cur-ring{position:fixed;pointer-events:none;z-index:9999;border-radius:50%;transform:translate(-50%,-50%)}
+.cur{width:8px;height:8px;background:var(--green);transition:transform .1s}
+.cur-ring{width:32px;height:32px;border:1.5px solid rgba(198,241,53,.5);transition:all .18s ease}
+
+/* NAV */
+nav{position:fixed;top:0;left:0;right:0;z-index:100;display:flex;align-items:center;justify-content:space-between;padding:0 5%;height:68px;background:rgba(6,6,6,.9);backdrop-filter:blur(20px);border-bottom:1px solid var(--border)}
+.logo{display:flex;align-items:center;gap:10px;text-decoration:none}
+.logo-mark{width:34px;height:34px;background:var(--green);border-radius:8px;display:flex;align-items:center;justify-content:center}
+.logo-text{font-family:'Barlow Condensed',sans-serif;font-weight:900;font-size:1.5rem;color:var(--white);letter-spacing:-.02em}
+.logo-text span{color:var(--green)}
+nav ul{list-style:none;display:flex;gap:2rem}
+nav ul a{color:var(--muted);text-decoration:none;font-size:.85rem;font-weight:500;letter-spacing:.04em;text-transform:uppercase;transition:color .2s}
+nav ul a:hover{color:var(--green)}
+.nav-dl{background:var(--green);color:var(--black);padding:.5rem 1.3rem;border-radius:6px;font-family:'Barlow Condensed',sans-serif;font-weight:800;font-size:.9rem;letter-spacing:.06em;text-transform:uppercase;text-decoration:none;transition:all .2s}
+.nav-dl:hover{background:#d4f55e;transform:translateY(-1px)}
+
+/* HERO */
+#accueil{min-height:100vh;position:relative;display:grid;grid-template-columns:1fr 1fr;align-items:center;padding:90px 5% 60px;overflow:hidden}
+.hero-photo{position:absolute;inset:0;z-index:0}
+.hero-photo img{width:100%;height:100%;object-fit:cover;filter:brightness(.22) saturate(.5)}
+.hero-photo::after{content:'';position:absolute;inset:0;background:linear-gradient(90deg,rgba(6,6,6,.97) 45%,rgba(6,6,6,.15) 100%)}
+.hero-left{position:relative;z-index:2;padding-right:3rem}
+.hero-right{position:relative;z-index:2;display:flex;justify-content:center;align-items:center}
+
+.hero-eyebrow{display:inline-flex;align-items:center;gap:8px;background:rgba(198,241,53,.1);border:1px solid rgba(198,241,53,.25);color:var(--green);padding:.35rem 1rem;border-radius:4px;font-size:.76rem;font-weight:700;letter-spacing:.1em;text-transform:uppercase;margin-bottom:1.6rem}
+.pulse{width:6px;height:6px;background:var(--green);border-radius:50%;animation:pulse 2s infinite}
+@keyframes pulse{0%,100%{opacity:1}50%{opacity:.25}}
+
+h1{font-family:'Barlow Condensed',sans-serif;font-size:clamp(3.2rem,6.5vw,6rem);font-weight:900;line-height:.95;letter-spacing:-.03em;color:var(--white);margin-bottom:1.5rem;text-transform:uppercase}
+h1 em{font-style:normal;color:var(--green);display:block}
+.hero-desc{font-size:1.02rem;line-height:1.75;color:rgba(232,232,232,.6);font-weight:300;max-width:460px;margin-bottom:2.5rem}
+.hero-btns{display:flex;gap:1rem;flex-wrap:wrap}
+.btn-g{background:var(--green);color:var(--black);padding:.85rem 2rem;border-radius:6px;font-family:'Barlow Condensed',sans-serif;font-weight:800;font-size:1rem;letter-spacing:.05em;text-transform:uppercase;text-decoration:none;transition:all .22s;box-shadow:0 0 30px rgba(198,241,53,.2)}
+.btn-g:hover{background:#d4f55e;transform:translateY(-2px);box-shadow:0 0 50px rgba(198,241,53,.35)}
+.btn-o{background:transparent;color:var(--text);border:1px solid rgba(255,255,255,.18);padding:.85rem 2rem;border-radius:6px;font-family:'Barlow Condensed',sans-serif;font-weight:800;font-size:1rem;letter-spacing:.05em;text-transform:uppercase;text-decoration:none;transition:all .22s}
+.btn-o:hover{border-color:var(--green);color:var(--green)}
+
+/* PHONE */
+.phone{width:265px;height:530px;background:#080808;border-radius:38px;border:2px solid rgba(198,241,53,.2);overflow:hidden;box-shadow:0 0 0 8px rgba(255,255,255,.025),0 40px 80px rgba(0,0,0,.85),0 0 60px rgba(198,241,53,.08);animation:lev 7s ease-in-out infinite;position:relative}
+@keyframes lev{0%,100%{transform:translateY(0) rotate(-1.5deg)}50%{transform:translateY(-16px) rotate(-1.5deg)}}
+.phone-notch{position:absolute;top:10px;left:50%;transform:translateX(-50%);width:88px;height:22px;background:#080808;border-radius:20px;z-index:3}
+.phone-screen{position:absolute;inset:2px;border-radius:36px;overflow:hidden;background:#0d0d0d}
+.p-map{height:54%;background:radial-gradient(circle at 60% 50%,rgba(198,241,53,.07) 0%,transparent 60%),linear-gradient(135deg,#070e02,#0e1804,#050902);position:relative;overflow:hidden}
+.p-grid{position:absolute;inset:0;background-image:linear-gradient(rgba(198,241,53,.05) 1px,transparent 1px),linear-gradient(90deg,rgba(198,241,53,.05) 1px,transparent 1px);background-size:26px 26px}
+.p-rh,.p-rv{position:absolute;background:rgba(198,241,53,.15)}
+.p-rh{height:2px;left:0;right:0;top:44%}
+.p-rv{width:2px;top:0;bottom:0;left:54%}
+.p-pr{position:absolute;top:42%;left:52%;width:36px;height:36px;border:1.5px solid rgba(198,241,53,.45);border-radius:50%;transform:translate(-50%,-50%);animation:pr 2s ease-out infinite}
+.p-pr:nth-child(3){animation-delay:.75s}
+@keyframes pr{0%{transform:translate(-50%,-50%) scale(.4);opacity:1}100%{transform:translate(-50%,-50%) scale(2.2);opacity:0}}
+.p-ui{padding:12px 14px}
+.p-brand{font-family:'Barlow Condensed',sans-serif;font-weight:900;font-size:.95rem;color:var(--white);letter-spacing:-.01em;margin-bottom:10px}
+.p-brand span{color:var(--green)}
+.p-loc{background:rgba(198,241,53,.06);border:1px solid rgba(198,241,53,.14);border-radius:9px;padding:9px 12px;display:flex;align-items:center;gap:8px;margin-bottom:9px}
+.p-loc span{font-size:.62rem;color:rgba(255,255,255,.4)}
+.p-pb{background:rgba(198,241,53,.08);border:1px solid rgba(198,241,53,.2);border-radius:9px;padding:9px 12px;display:flex;align-items:center;justify-content:space-between;margin-bottom:9px}
+.p-pl{font-size:.58rem;color:var(--muted);display:block;margin-bottom:2px}
+.p-pv{font-family:'Barlow Condensed',sans-serif;font-weight:900;font-size:1.1rem;color:var(--green)}
+.p-pn{font-size:.6rem;color:var(--muted)}
+.p-btn{width:100%;background:var(--green);border:none;color:var(--black);padding:9px;border-radius:8px;font-family:'Barlow Condensed',sans-serif;font-weight:900;font-size:.82rem;letter-spacing:.05em;cursor:pointer}
+.p-ds{margin-top:9px;display:flex;gap:5px}
+.p-d{flex:1;background:rgba(255,255,255,.035);border:1px solid rgba(255,255,255,.07);border-radius:7px;padding:6px;text-align:center}
+.p-dn{font-size:.54rem;color:var(--white);font-weight:600;margin-bottom:1px}
+.p-dp{font-size:.6rem;color:var(--green);font-weight:700}
+
+/* STATS */
+.stats-bar{display:grid;grid-template-columns:repeat(4,1fr);border-top:1px solid var(--border);border-bottom:1px solid var(--border);background:var(--surface)}
+.si{padding:2rem;border-right:1px solid var(--border);text-align:center}
+.si:last-child{border-right:none}
+.sn{font-family:'Barlow Condensed',sans-serif;font-size:2.8rem;font-weight:900;color:var(--green);line-height:1;text-shadow:0 0 40px rgba(198,241,53,.3)}
+.sl{font-size:.76rem;color:var(--muted);margin-top:.4rem;letter-spacing:.06em;text-transform:uppercase}
+
+/* SECTIONS */
+section{padding:100px 5%;position:relative}
+.stag{display:flex;align-items:center;gap:10px;font-size:.72rem;font-weight:700;letter-spacing:.14em;text-transform:uppercase;color:var(--green);margin-bottom:.8rem}
+.stag::before{content:'';width:26px;height:2px;background:var(--green);flex-shrink:0}
+h2{font-family:'Barlow Condensed',sans-serif;font-size:clamp(2.2rem,4.5vw,3.8rem);font-weight:900;color:var(--white);letter-spacing:-.03em;line-height:1;text-transform:uppercase;margin-bottom:1rem}
+.sintro{color:rgba(232,232,232,.55);font-size:1rem;line-height:1.75;font-weight:300;max-width:540px}
+
+/* ABOUT */
+#apropos{display:grid;grid-template-columns:1fr 1fr;gap:5rem;align-items:center;background:var(--surface)}
+.avis{position:relative}
+.aimg{width:100%;height:550px;object-fit:cover;border-radius:12px;filter:saturate(.7) contrast(1.05);display:block}
+.apill{position:absolute;bottom:-18px;right:-18px;background:var(--green);color:var(--black);padding:1.3rem 1.7rem;border-radius:12px;font-family:'Barlow Condensed',sans-serif;font-weight:900;box-shadow:0 20px 50px rgba(0,0,0,.5)}
+.apill .n{font-size:2.3rem;line-height:1;display:block}
+.apill .l{font-size:.62rem;font-weight:700;letter-spacing:.08em;opacity:.75;text-transform:uppercase}
+.akpis{display:grid;grid-template-columns:1fr 1fr;gap:1px;background:var(--border);border:1px solid var(--border);border-radius:10px;overflow:hidden;margin-top:2rem}
+.kpi{background:var(--card);padding:1.2rem 1.5rem}
+.kn{font-family:'Barlow Condensed',sans-serif;font-size:1.85rem;font-weight:900;color:var(--green)}
+.kl{font-size:.76rem;color:var(--muted);margin-top:.2rem}
+.vals{margin-top:2.5rem;display:flex;flex-direction:column;gap:.9rem}
+.val{display:flex;gap:1rem;align-items:flex-start;padding:1.2rem;background:var(--card);border:1px solid var(--border);border-radius:10px;transition:border-color .25s,background .25s}
+.val:hover{border-color:rgba(198,241,53,.25);background:#181818}
+.vc{width:40px;height:40px;min-width:40px;background:rgba(198,241,53,.08);border-radius:8px;display:flex;align-items:center;justify-content:center}
+.vc svg{width:18px;height:18px;stroke:var(--green);fill:none;stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round}
+.vt{font-weight:700;color:var(--white);font-size:.93rem;margin-bottom:.2rem}
+.vd{color:var(--muted);font-size:.83rem;line-height:1.6}
+
+/* SERVICES */
+#services{background:var(--black)}
+.shd{display:flex;justify-content:space-between;align-items:flex-end;margin-bottom:3.5rem;flex-wrap:wrap;gap:1rem}
+.sgrid{display:grid;grid-template-columns:repeat(3,1fr);gap:1px;background:var(--border);border:1px solid var(--border);border-radius:14px;overflow:hidden}
+.sc{background:var(--card);padding:2.2rem;transition:background .25s;position:relative;overflow:hidden;cursor:default}
+.sc::before{content:'';position:absolute;top:0;left:0;right:0;height:2px;background:var(--green);transform:scaleX(0);transform-origin:left;transition:transform .3s}
+.sc:hover::before{transform:scaleX(1)}
+.sc:hover{background:#181818}
+.sic{width:48px;height:48px;background:rgba(198,241,53,.07);border:1px solid rgba(198,241,53,.14);border-radius:10px;display:flex;align-items:center;justify-content:center;margin-bottom:1.5rem}
+.sic svg{width:22px;height:22px;stroke:var(--green);fill:none;stroke-width:1.7;stroke-linecap:round;stroke-linejoin:round}
+.sc h3{font-family:'Barlow Condensed',sans-serif;font-weight:800;font-size:1.15rem;color:var(--white);text-transform:uppercase;letter-spacing:.02em;margin-bottom:.6rem}
+.sc p{color:var(--muted);font-size:.86rem;line-height:1.7;font-weight:300}
+.snum{position:absolute;bottom:1.5rem;right:1.5rem;font-family:'Barlow Condensed',sans-serif;font-size:4rem;font-weight:900;color:rgba(198,241,53,.04);line-height:1;user-select:none}
+.sc.wide{grid-column:span 2;display:grid;grid-template-columns:160px 1fr;gap:2rem;align-items:center}
+.swv{height:140px;border-radius:10px;overflow:hidden}
+.swv img{width:100%;height:100%;object-fit:cover;filter:saturate(.6)}
+
+/* GALLERY */
+#galerie{background:var(--surface);padding-bottom:0}
+.gg{display:grid;grid-template-columns:repeat(12,1fr);grid-template-rows:240px 240px;gap:4px;margin-top:3rem}
+.gi{position:relative;overflow:hidden}
+.gi img{width:100%;height:100%;object-fit:cover;transition:transform .5s,filter .4s;filter:saturate(.55) brightness(.8);display:block}
+.gi:hover img{transform:scale(1.06);filter:saturate(.9) brightness(1)}
+.gi::after{content:'';position:absolute;inset:0;background:linear-gradient(to top,rgba(6,6,6,.8) 0%,transparent 50%)}
+.gcap{position:absolute;bottom:0;left:0;right:0;padding:.8rem 1rem;font-family:'Barlow Condensed',sans-serif;font-weight:700;font-size:.85rem;color:rgba(255,255,255,.8);letter-spacing:.04em;text-transform:uppercase;z-index:2;transform:translateY(4px);opacity:0;transition:all .3s}
+.gi:hover .gcap{transform:translateY(0);opacity:1}
+.g1{grid-column:span 5;grid-row:span 2}
+.g2{grid-column:span 4}.g3{grid-column:span 3}.g4{grid-column:span 3}.g5{grid-column:span 4}.g6{grid-column:span 5}
+
+/* HOW */
+#comment{background:var(--black)}
+.steps{display:grid;grid-template-columns:repeat(4,1fr);gap:1px;background:var(--border);border:1px solid var(--border);border-radius:14px;overflow:hidden;margin-top:3rem}
+.step{background:var(--card);padding:2.2rem 1.8rem;position:relative}
+.step::after{content:'';position:absolute;right:0;top:2rem;bottom:2rem;width:1px;background:var(--border)}
+.step:last-child::after{display:none}
+.stepn{font-family:'Barlow Condensed',sans-serif;font-size:.7rem;font-weight:700;letter-spacing:.12em;color:var(--green);text-transform:uppercase;margin-bottom:1.2rem}
+.stepi{width:46px;height:46px;background:rgba(198,241,53,.07);border:1px solid rgba(198,241,53,.14);border-radius:10px;display:flex;align-items:center;justify-content:center;margin-bottom:1.2rem}
+.stepi svg{width:20px;height:20px;stroke:var(--green);fill:none;stroke-width:1.7;stroke-linecap:round;stroke-linejoin:round}
+.step h3{font-family:'Barlow Condensed',sans-serif;font-weight:800;font-size:1rem;color:var(--white);text-transform:uppercase;letter-spacing:.03em;margin-bottom:.5rem}
+.step p{color:var(--muted);font-size:.83rem;line-height:1.65;font-weight:300}
+
+/* CONTACT */
+#contact{background:var(--surface);display:grid;grid-template-columns:1fr 1fr;gap:5rem;align-items:center}
+.cms{display:flex;flex-direction:column;gap:.8rem;margin-top:2rem}
+.cm{display:flex;align-items:center;gap:1rem;padding:1.1rem 1.3rem;background:var(--card);border:1px solid var(--border);border-radius:10px;transition:border-color .25s}
+.cm:hover{border-color:rgba(198,241,53,.25)}
+.cmi{width:40px;height:40px;min-width:40px;background:rgba(198,241,53,.08);border-radius:8px;display:flex;align-items:center;justify-content:center}
+.cmi svg{width:18px;height:18px;stroke:var(--green);fill:none;stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round}
+.clb{font-size:.7rem;color:var(--muted);letter-spacing:.05em;text-transform:uppercase;margin-bottom:.2rem}
+.cv{font-weight:600;color:var(--white);font-size:.93rem}
+.cities{display:flex;flex-wrap:wrap;gap:.45rem;margin-top:2rem}
+.city{background:rgba(198,241,53,.06);border:1px solid rgba(198,241,53,.15);color:var(--green);padding:.3rem .85rem;border-radius:4px;font-size:.76rem;font-weight:600;letter-spacing:.04em}
+.cform{display:flex;flex-direction:column;gap:.9rem}
+.frow{display:grid;grid-template-columns:1fr 1fr;gap:.9rem}
+.fg{display:flex;flex-direction:column;gap:.4rem}
+.fg label{font-size:.7rem;font-weight:700;letter-spacing:.08em;text-transform:uppercase;color:var(--muted)}
+.fg input,.fg textarea,.fg select{background:var(--card);border:1px solid var(--border);border-radius:8px;padding:.85rem 1rem;color:var(--text);font-family:'Barlow',sans-serif;font-size:.9rem;outline:none;transition:border-color .2s,background .2s;resize:none}
+.fg input:focus,.fg textarea:focus,.fg select:focus{border-color:rgba(198,241,53,.4);background:#181818}
+.fg select option{background:#141414}
+.fg textarea{min-height:110px}
+.csub{background:var(--green);color:var(--black);border:none;padding:1rem;border-radius:8px;font-family:'Barlow Condensed',sans-serif;font-weight:900;font-size:1.05rem;letter-spacing:.06em;text-transform:uppercase;cursor:pointer;transition:all .22s;box-shadow:0 0 30px rgba(198,241,53,.12)}
+.csub:hover{background:#d4f55e;box-shadow:0 0 50px rgba(198,241,53,.28);transform:translateY(-1px)}
+
+/* FOOTER */
+footer{background:var(--card);border-top:1px solid var(--border);padding:2.5rem 5%;display:flex;align-items:center;justify-content:space-between;flex-wrap:wrap;gap:1rem}
+.fcopy{color:var(--muted);font-size:.8rem}
+.flinks{display:flex;gap:1.5rem}
+.flinks a{color:var(--muted);font-size:.8rem;text-decoration:none;transition:color .2s}
+.flinks a:hover{color:var(--green)}
+.fsoc{display:flex;gap:.6rem}
+.soc{width:36px;height:36px;background:rgba(255,255,255,.04);border:1px solid var(--border);border-radius:6px;display:flex;align-items:center;justify-content:center;text-decoration:none;transition:all .2s}
+.soc:hover{border-color:rgba(198,241,53,.3);background:rgba(198,241,53,.07)}
+.soc svg{width:15px;height:15px;stroke:var(--muted);fill:none;stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round}
+.soc:hover svg{stroke:var(--green)}
+
+.reveal{opacity:0;transform:translateY(28px);transition:opacity .7s ease,transform .7s ease}
+.reveal.in{opacity:1;transform:translateY(0)}
+
+@media(max-width:860px){
+  #accueil{grid-template-columns:1fr;padding-bottom:60px}
+  .hero-right{display:none}
+  #apropos{grid-template-columns:1fr}
+  .apill{right:0;bottom:-10px}
+  .sgrid{grid-template-columns:1fr}
+  .sc.wide{grid-column:span 1;grid-template-columns:1fr;gap:1rem}
+  .swv{width:100%;height:140px}
+  .gg{grid-template-columns:1fr 1fr;grid-template-rows:auto}
+  .g1,.g2,.g3,.g4,.g5,.g6{grid-column:span 1;grid-row:span 1;height:180px}
+  .steps{grid-template-columns:1fr 1fr}
+  #contact{grid-template-columns:1fr}
+  .frow{grid-template-columns:1fr}
+  .stats-bar{grid-template-columns:1fr 1fr}
+  nav ul{display:none}
+}
+</style>
+</head>
+<body>
+
+<div class="cur" id="cur"></div>
+<div class="cur-ring" id="curRing"></div>
+
+<!-- NAV -->
+<nav>
+  <a href="#accueil" class="logo">
+    <div class="logo-mark">
+      <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="#060606" stroke-width="2.8" stroke-linecap="round" stroke-linejoin="round">
+        <path d="M5 12h14M12 5l7 7-7 7"/>
+      </svg>
+    </div>
+    <span class="logo-text">in<span>Drive</span> Maroc</span>
+  </a>
+  <ul>
+    <li><a href="#accueil">Accueil</a></li>
+    <li><a href="#apropos">À Propos</a></li>
+    <li><a href="#services">Services</a></li>
+    <li><a href="#galerie">Galerie</a></li>
+    <li><a href="#contact">Contact</a></li>
+  </ul>
+  <a href="https://indrive.com/en-ma/" target="_blank" class="nav-dl">Télécharger l'App</a>
+</nav>
+
+<!-- HERO -->
+<section id="accueil">
+  <div class="hero-photo">
+    <img
+      src="https://images.unsplash.com/photo-1517245386807-bb43f82c33c4?w=1600&q=80"
+      alt="Casablanca nuit"
+      onerror="this.src='https://images.unsplash.com/photo-1449965408869-eaa3f722e40d?w=1600&q=80'"
+    >
+  </div>
+  <div class="hero-left">
+    <div class="hero-eyebrow">
+      <span class="pulse"></span>
+      96% du marché VTC au Maroc
+    </div>
+    <h1>Négociez<br>votre prix.<br><em>Choisissez<br>votre ride.</em></h1>
+    <p class="hero-desc">
+      inDrive est la seule application au Maroc où <strong style="color:var(--white);font-weight:600">vous proposez votre tarif</strong> et choisissez votre conducteur. Plus de 50 000 conducteurs dans 10 villes marocaines.
+    </p>
+    <div class="hero-btns">
+      <a href="https://indrive.com/en-ma/" target="_blank" class="btn-g">Télécharger Maintenant</a>
+      <a href="#services" class="btn-o">Découvrir les Services</a>
+    </div>
+  </div>
+  <div class="hero-right">
+    <div class="phone">
+      <div class="phone-notch"></div>
+      <div class="phone-screen">
+        <div class="p-map">
+          <div class="p-grid"></div>
+          <div class="p-rh"></div>
+          <div class="p-rv"></div>
+          <div class="p-pr"></div>
+          <div class="p-pr"></div>
+          <!-- location pin -->
+          <svg style="position:absolute;top:38%;left:51%;transform:translate(-50%,-100%)" width="22" height="28" viewBox="0 0 24 30" fill="none">
+            <path d="M12 0C7.6 0 4 3.6 4 8c0 5.2 7 18.5 7.4 19.1a.7.7 0 001.2 0C13 26.5 20 13.2 20 8c0-4.4-3.6-8-8-8z" fill="#c6f135"/>
+            <circle cx="12" cy="8" r="3.5" fill="#060606"/>
+          </svg>
+          <!-- animated car -->
+          <svg style="position:absolute;bottom:22%;left:25%;animation:carAnim 5s ease-in-out infinite alternate" width="34" height="18" viewBox="0 0 40 20" fill="none">
+            <rect x="4" y="7" width="32" height="11" rx="3" fill="#c6f135"/>
+            <path d="M8 7L11 2h18l3 5" fill="#0a1a02" stroke="#c6f135" stroke-width="1"/>
+            <circle cx="11" cy="19" r="3" fill="#060606" stroke="#c6f135" stroke-width="1.5"/>
+            <circle cx="29" cy="19" r="3" fill="#060606" stroke="#c6f135" stroke-width="1.5"/>
+            <rect x="14" y="3" width="12" height="4" rx="1" fill="rgba(198,241,53,.25)"/>
+          </svg>
+        </div>
+        <div class="p-ui">
+          <div class="p-brand">in<span>Drive</span></div>
+          <div class="p-loc">
+            <svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="#c6f135" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="4"/><path d="M12 2v2M12 20v2M2 12h2M20 12h2"/></svg>
+            <span>Où voulez-vous aller ?</span>
+          </div>
+          <div class="p-pb">
+            <div><span class="p-pl">Votre offre</span><span class="p-pv">45 MAD</span></div>
+            <div style="text-align:right"><span class="p-pl">Taxi normal</span><span class="p-pn">~80 MAD</span></div>
+          </div>
+          <button class="p-btn">TROUVER UN CONDUCTEUR</button>
+          <div class="p-ds">
+            <div class="p-d"><div class="p-dn">Karim · 4.9</div><div class="p-dp">48 MAD</div></div>
+            <div class="p-d"><div class="p-dn">Youssef · 4.8</div><div class="p-dp">45 MAD</div></div>
+            <div class="p-d"><div class="p-dn">Omar · 4.7</div><div class="p-dp">50 MAD</div></div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<style>@keyframes carAnim{0%{left:25%}100%{left:48%}}</style>
+
+<!-- STATS -->
+<div class="stats-bar">
+  <div class="si"><div class="sn">360M+</div><div class="sl">Téléchargements mondiaux</div></div>
+  <div class="si"><div class="sn">50 000+</div><div class="sl">Conducteurs au Maroc</div></div>
+  <div class="si"><div class="sn">10</div><div class="sl">Villes marocaines</div></div>
+  <div class="si"><div class="sn">96%</div><div class="sl">Part de marché VTC Maroc</div></div>
+</div>
+
+<!-- ABOUT -->
+<section id="apropos" class="reveal">
+  <div class="avis">
+    <img
+      src="https://images.unsplash.com/photo-1544620347-c4fd4a3d5957?w=900&q=80"
+      alt="Transport Maroc"
+      class="aimg"
+      onerror="this.src='https://images.unsplash.com/photo-1449965408869-eaa3f722e40d?w=900&q=80'"
+    >
+    <div class="apill">
+      <span class="n">#1</span>
+      <span class="l">App VTC au Maroc 2024</span>
+    </div>
+  </div>
+  <div>
+    <div class="stag">À Propos</div>
+    <h2>La révolution du transport au Maroc</h2>
+    <p class="sintro">Depuis le départ d'Uber en 2018, inDrive s'est imposée comme l'alternative de référence au Maroc. Notre modèle unique : vous proposez votre prix, les conducteurs font leur offre, vous choisissez librement.</p>
+    <div class="akpis">
+      <div class="kpi"><div class="kn">48 pays</div><div class="kl">Présence mondiale</div></div>
+      <div class="kpi"><div class="kn">1 065</div><div class="kl">Villes dans le monde</div></div>
+      <div class="kpi"><div class="kn">2e mondial</div><div class="kl">App VTC la + téléchargée</div></div>
+      <div class="kpi"><div class="kn">Zéro surge</div><div class="kl">Pas de prix dynamique</div></div>
+    </div>
+    <div class="vals">
+      <div class="val">
+        <div class="vc">
+          <svg viewBox="0 0 24 24"><line x1="12" y1="1" x2="12" y2="23"/><path d="M17 5H9.5a3.5 3.5 0 000 7h5a3.5 3.5 0 010 7H6"/></svg>
+        </div>
+        <div>
+          <div class="vt">Prix Négocié — Par Vous</div>
+          <div class="vd">Proposez votre tarif, les conducteurs répondent. Choisissez l'offre sans algorithme de prix dynamique.</div>
+        </div>
+      </div>
+      <div class="val">
+        <div class="vc">
+          <svg viewBox="0 0 24 24"><path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z"/></svg>
+        </div>
+        <div>
+          <div class="vt">Sécurité Vérifiée</div>
+          <div class="vd">Nom, photo, plaque d'immatriculation et évaluations visibles avant chaque course. Partagez votre trajet en temps réel.</div>
+        </div>
+      </div>
+      <div class="val">
+        <div class="vc">
+          <svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="10"/><path d="M12 6v6l4 2"/></svg>
+        </div>
+        <div>
+          <div class="vt">Disponible 24h/24, 7j/7</div>
+          <div class="vd">Airport, bureau, sortie nocturne — inDrive est disponible dans vos 10 villes marocaines, en permanence.</div>
+        </div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- SERVICES -->
+<section id="services" class="reveal">
+  <div class="shd">
+    <div>
+      <div class="stag">Services</div>
+      <h2>Tout ce qu'inDrive<br>offre au Maroc</h2>
+    </div>
+    <a href="https://indrive.com/en-ma/" target="_blank" class="btn-o">Explorer l'App</a>
+  </div>
+  <div class="sgrid">
+    <div class="sc wide">
+      <div class="swv">
+        <img src="https://images.unsplash.com/photo-1525609004556-c46c7d6cf023?w=400&q=80" alt="City ride"
+          onerror="this.src='https://images.unsplash.com/photo-1568605117036-5fe5e7bab0b7?w=400&q=80'">
+      </div>
+      <div>
+        <div class="sic">
+          <svg viewBox="0 0 24 24"><rect x="1" y="3" width="15" height="13" rx="2"/><path d="M16 8h4l3 3v5h-7V8z"/><circle cx="5.5" cy="18.5" r="2.5"/><circle cx="18.5" cy="18.5" r="2.5"/></svg>
+        </div>
+        <h3>City Rides — Trajet Urbain</h3>
+        <p>La course intra-urbaine sans prix fixe. Proposez votre tarif, sélectionnez parmi les conducteurs selon leur note, véhicule et temps d'arrivée. Disponible à Casablanca, Marrakech, Rabat, Tanger, Fès, Agadir et plus.</p>
+        <div class="snum">01</div>
+      </div>
+    </div>
+    <div class="sc">
+      <div class="sic">
+        <svg viewBox="0 0 24 24"><path d="M3 12h18M3 6h18M3 18h18"/></svg>
+      </div>
+      <h3>Intercity — Entre Villes</h3>
+      <p>Voyagez entre Casablanca–Marrakech, Rabat–Fès et plus. Confortablement, à prix négocié, sans escale.</p>
+      <div class="snum">02</div>
+    </div>
+    <div class="sc">
+      <div class="sic">
+        <svg viewBox="0 0 24 24"><path d="M12 2L2 7l10 5 10-5-10-5z"/><path d="M2 17l10 5 10-5"/><path d="M2 12l10 5 10-5"/></svg>
+      </div>
+      <h3>Moto-Ride — Rabat & Casa</h3>
+      <p>Évitez les embouteillages avec le service moto. Rapide, économique, parfait pour les courts trajets urbains.</p>
+      <div class="snum">03</div>
+    </div>
+    <div class="sc">
+      <div class="sic">
+        <svg viewBox="0 0 24 24"><path d="M5 8h14M5 8a2 2 0 00-2 2v6a2 2 0 002 2h14a2 2 0 002-2v-6a2 2 0 00-2-2M5 8l2-4h10l2 4"/></svg>
+      </div>
+      <h3>Courier — Livraison Express</h3>
+      <p>Envoyez des colis jusqu'à 20 kg. Suivi en temps réel, livraison door-to-door dans la journée.</p>
+      <div class="snum">04</div>
+    </div>
+    <div class="sc">
+      <div class="sic">
+        <svg viewBox="0 0 24 24"><rect x="1" y="3" width="15" height="13" rx="2"/><path d="M16 8h4l3 3v5h-7V8z"/><circle cx="5.5" cy="18.5" r="2.5"/><circle cx="18.5" cy="18.5" r="2.5"/><path d="M8 3v13"/></svg>
+      </div>
+      <h3>Freight — Marchandises</h3>
+      <p>Réservez un camion pour déménagements ou livraisons professionnelles. Gros volumes, grands trajets.</p>
+      <div class="snum">05</div>
+    </div>
+  </div>
+</section>
+
+<!-- GALLERY -->
+<section id="galerie" class="reveal">
+  <div class="stag">Galerie</div>
+  <h2>inDrive à travers le Maroc</h2>
+  <div class="gg">
+    <div class="gi g1">
+      <img src="https://images.unsplash.com/photo-1517245386807-bb43f82c33c4?w=900&q=80" alt="Casablanca"
+        onerror="this.src='https://images.unsplash.com/photo-1578895101408-1a36b834405b?w=900&q=80'">
+      <div class="gcap">Casablanca · by Night</div>
+    </div>
+    <div class="gi g2">
+      <img src="https://images.unsplash.com/photo-1489824904134-891ab64532f1?w=700&q=80" alt="Conducteur"
+        onerror="this.src='https://images.unsplash.com/photo-1449965408869-eaa3f722e40d?w=700&q=80'">
+      <div class="gcap">Conducteurs Vérifiés</div>
+    </div>
+    <div class="gi g3">
+      <img src="https://images.unsplash.com/photo-1512941937669-90a1b58e7e9c?w=600&q=80" alt="App Mobile"
+        onerror="this.src='https://images.unsplash.com/photo-1556742049-0cfed4f6a45d?w=600&q=80'">
+      <div class="gcap">App Intuitive</div>
+    </div>
+    <div class="gi g4">
+      <img src="https://images.unsplash.com/photo-1539020140153-e479b8c22e70?w=600&q=80" alt="Marrakech"
+        onerror="this.src='https://images.unsplash.com/photo-1558618666-fcd25c85cd64?w=600&q=80'">
+      <div class="gcap">Marrakech</div>
+    </div>
+    <div class="gi g5">
+      <img src="https://images.unsplash.com/photo-1449965408869-eaa3f722e40d?w=700&q=80" alt="Route Intercity"
+        onerror="this.src='https://images.unsplash.com/photo-1494783367193-149034c05e8f?w=700&q=80'">
+      <div class="gcap">Parcours Intercity</div>
+    </div>
+    <div class="gi g6">
+      <img src="https://images.unsplash.com/photo-1570957811662-c6bb6bbf6a0b?w=900&q=80" alt="Rabat"
+        onerror="this.src='https://images.unsplash.com/photo-1594818898109-44704c1c3295?w=900&q=80'">
+      <div class="gcap">Rabat · Tanger · Agadir</div>
+    </div>
+  </div>
+</section>
+
+<!-- HOW IT WORKS -->
+<section id="comment" class="reveal">
+  <div class="stag">Comment ça marche</div>
+  <h2>Votre trajet en 4 étapes</h2>
+  <div class="steps">
+    <div class="step">
+      <div class="stepn">Étape 01</div>
+      <div class="stepi">
+        <svg viewBox="0 0 24 24"><path d="M21 10c0 7-9 13-9 13s-9-6-9-13a9 9 0 0118 0z"/><circle cx="12" cy="10" r="3"/></svg>
+      </div>
+      <h3>Entrez votre destination</h3>
+      <p>Renseignez votre point de départ et d'arrivée dans l'application inDrive.</p>
+    </div>
+    <div class="step">
+      <div class="stepn">Étape 02</div>
+      <div class="stepi">
+        <svg viewBox="0 0 24 24"><line x1="12" y1="1" x2="12" y2="23"/><path d="M17 5H9.5a3.5 3.5 0 000 7h5a3.5 3.5 0 010 7H6"/></svg>
+      </div>
+      <h3>Proposez votre prix</h3>
+      <p>Vous fixez le montant que vous souhaitez payer. Pas d'algorithme de prix dynamique.</p>
+    </div>
+    <div class="step">
+      <div class="stepn">Étape 03</div>
+      <div class="stepi">
+        <svg viewBox="0 0 24 24"><path d="M17 21v-2a4 4 0 00-4-4H5a4 4 0 00-4 4v2"/><circle cx="9" cy="7" r="4"/><path d="M23 21v-2a4 4 0 00-3-3.87M16 3.13a4 4 0 010 7.75"/></svg>
+      </div>
+      <h3>Choisissez votre conducteur</h3>
+      <p>Comparez les offres : note, modèle du véhicule, prix proposé, temps d'arrivée estimé.</p>
+    </div>
+    <div class="step">
+      <div class="stepn">Étape 04</div>
+      <div class="stepi">
+        <svg viewBox="0 0 24 24"><polyline points="20 6 9 17 4 12"/></svg>
+      </div>
+      <h3>Voyagez en sécurité</h3>
+      <p>Suivez votre trajet en temps réel. Partagez votre position avec vos proches.</p>
+    </div>
+  </div>
+</section>
+
+<!-- CONTACT -->
+<section id="contact" class="reveal">
+  <div>
+    <div class="stag">Contact</div>
+    <h2>Une question ?<br>On est là.</h2>
+    <p class="sintro" style="margin-bottom:0">Conducteur, passager, partenaire ou média — notre équipe vous répond.</p>
+    <div class="cms">
+      <div class="cm">
+        <div class="cmi">
+          <svg viewBox="0 0 24 24"><path d="M4 4h16c1.1 0 2 .9 2 2v12c0 1.1-.9 2-2 2H4c-1.1 0-2-.9-2-2V6c0-1.1.9-2 2-2z"/><polyline points="22,6 12,13 2,6"/></svg>
+        </div>
+        <div><div class="clb">Email</div><div class="cv">support@indrive.com</div></div>
+      </div>
+      <div class="cm">
+        <div class="cmi">
+          <svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="10"/><line x1="2" y1="12" x2="22" y2="12"/><path d="M12 2a15.3 15.3 0 010 20M12 2a15.3 15.3 0 000 20"/></svg>
+        </div>
+        <div><div class="clb">Site Officiel</div><div class="cv">indrive.com/en-ma</div></div>
+      </div>
+      <div class="cm">
+        <div class="cmi">
+          <svg viewBox="0 0 24 24"><path d="M22 16.92v3a2 2 0 01-2.18 2A19.79 19.79 0 0112 18.69a19.5 19.5 0 01-4.8-4.8 19.79 19.79 0 01-3.23-7.82A2 2 0 015.8 4h3a2 2 0 012 1.72c.127.96.361 1.903.7 2.81a2 2 0 01-.45 2.11L9.91 11.7a16 16 0 006 6l1.06-1.06a2 2 0 012.11-.45c.907.339 1.85.573 2.81.7A2 2 0 0122 18.92v-2z"/></svg>
+        </div>
+        <div><div class="clb">Support In-App</div><div class="cv">Via l'application inDrive</div></div>
+      </div>
+    </div>
+    <div class="cities">
+      <span class="city">Casablanca</span><span class="city">Rabat</span><span class="city">Marrakech</span>
+      <span class="city">Fès</span><span class="city">Tanger</span><span class="city">Agadir</span>
+      <span class="city">Oujda</span><span class="city">Meknès</span><span class="city">Tétouan</span><span class="city">El Jadida</span>
+    </div>
+  </div>
+  <div>
+    <form class="cform" onsubmit="return false">
+      <div class="frow">
+        <div class="fg"><label>Prénom</label><input type="text" placeholder="Mohammed"></div>
+        <div class="fg"><label>Nom</label><input type="text" placeholder="Alami"></div>
+      </div>
+      <div class="fg"><label>Email</label><input type="email" placeholder="vous@exemple.ma"></div>
+      <div class="fg">
+        <label>Ville</label>
+        <select>
+          <option value="">Votre ville</option>
+          <option>Casablanca</option><option>Rabat</option><option>Marrakech</option>
+          <option>Fès</option><option>Tanger</option><option>Agadir</option><option>Autre</option>
+        </select>
+      </div>
+      <div class="fg">
+        <label>Sujet</label>
+        <select>
+          <option value="">Objet de votre message</option>
+          <option>Devenir conducteur partenaire</option>
+          <option>Problème avec une course</option>
+          <option>Signaler un incident</option>
+          <option>Partenariat entreprise</option>
+          <option>Presse et Médias</option>
+          <option>Autre</option>
+        </select>
+      </div>
+      <div class="fg"><label>Message</label><textarea placeholder="Décrivez votre demande..."></textarea></div>
+      <button class="csub">Envoyer le message</button>
+    </form>
+  </div>
+</section>
+
+<!-- FOOTER -->
+<footer>
+  <a href="#accueil" class="logo" style="text-decoration:none">
+    <div class="logo-mark" style="width:28px;height:28px">
+      <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="#060606" stroke-width="2.8" stroke-linecap="round" stroke-linejoin="round"><path d="M5 12h14M12 5l7 7-7 7"/></svg>
+    </div>
+    <span class="logo-text" style="font-size:1.1rem">in<span>Drive</span> Maroc</span>
+  </a>
+  <div class="fcopy">© 2025 inDrive (SUOL Innovations Ltd.) — Site vitrine informatif, non officiel</div>
+  <div style="display:flex;align-items:center;gap:1.5rem;flex-wrap:wrap">
+    <div class="flinks">
+      <a href="https://indrive.com/en-ma/" target="_blank">Site Officiel</a>
+      <a href="#services">Services</a>
+      <a href="#contact">Contact</a>
+    </div>
+    <div class="fsoc">
+      <a href="#" class="soc" title="Facebook">
+        <svg viewBox="0 0 24 24"><path d="M18 2h-3a5 5 0 00-5 5v3H7v4h3v8h4v-8h3l1-4h-4V7a1 1 0 011-1h3z"/></svg>
+      </a>
+      <a href="#" class="soc" title="Instagram">
+        <svg viewBox="0 0 24 24"><rect x="2" y="2" width="20" height="20" rx="5"/><path d="M16 11.37A4 4 0 1112.63 8 4 4 0 0116 11.37z"/><line x1="17.5" y1="6.5" x2="17.51" y2="6.5"/></svg>
+      </a>
+      <a href="#" class="soc" title="X / Twitter">
+        <svg viewBox="0 0 24 24" stroke-width="2"><line x1="5" y1="5" x2="19" y2="19"/><line x1="19" y1="5" x2="5" y2="19"/></svg>
+      </a>
+    </div>
+  </div>
+</footer>
+
+<script>
+// CURSOR
+const cur=document.getElementById('cur'),ring=document.getElementById('curRing');
+let mx=0,my=0,rx=0,ry=0;
+document.addEventListener('mousemove',e=>{mx=e.clientX;my=e.clientY;cur.style.left=mx+'px';cur.style.top=my+'px'});
+(function t(){rx+=(mx-rx)*.14;ry+=(my-ry)*.14;ring.style.left=rx+'px';ring.style.top=ry+'px';requestAnimationFrame(t)})();
+document.querySelectorAll('a,button,.sc,.gi,.val,.cm').forEach(el=>{
+  el.addEventListener('mouseenter',()=>{cur.style.transform='translate(-50%,-50%) scale(2.5)';ring.style.transform='translate(-50%,-50%) scale(1.6)';ring.style.borderColor='rgba(198,241,53,.9)'});
+  el.addEventListener('mouseleave',()=>{cur.style.transform='translate(-50%,-50%) scale(1)';ring.style.transform='translate(-50%,-50%) scale(1)';ring.style.borderColor='rgba(198,241,53,.5)'});
+});
+
+// SCROLL REVEAL
+const obs=new IntersectionObserver(e=>e.forEach(x=>{if(x.isIntersecting)x.target.classList.add('in')}),{threshold:.08});
+document.querySelectorAll('.reveal').forEach(el=>obs.observe(el));
+
+// NAV HIGHLIGHT
+window.addEventListener('scroll',()=>{
+  let cur='';
+  document.querySelectorAll('section[id]').forEach(s=>{if(window.scrollY>=s.offsetTop-120)cur=s.id});
+  document.querySelectorAll('nav ul a').forEach(a=>{a.style.color=a.getAttribute('href')==='#'+cur?'var(--green)':''});
+});
+
+// SMOOTH SCROLL
+document.querySelectorAll('a[href^="#"]').forEach(a=>{
+  a.addEventListener('click',e=>{const t=document.querySelector(a.getAttribute('href'));if(t){e.preventDefault();t.scrollIntoView({behavior:'smooth'})}});
+});
+</script>
+</body>
+</html>
